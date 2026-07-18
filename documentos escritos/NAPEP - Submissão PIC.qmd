@@ -1,0 +1,123 @@
+---
+title: "NAPEP - Submissão de Projeto PIC"
+author: "Vítor Gabriel Saldanha Fernandes"
+format: docx
+bibliography: referencias.bib
+csl: abnt.csl
+---
+
+# Título
+
+Perfil Epidemiológico, Preditores Clínicos e Impacto da Psicoeducação Familiar no Primeiro Episódio Psicótico: Um Estudo Retrospectivo no Nordeste Brasileiro
+
+# Resumo
+
+O Primeiro Episódio Psicótico (PEP) representa uma janela crítica de intervenção diagnóstica e terapêutica, cujo prognóstico é frequentemente agravado em países de baixa e média renda devido à Duração da Psicose Não Tratada (DUP) prolongada. Este estudo epidemiológico retrospectivo tem como objetivo avaliar o perfil sociodemográfico e o curso longitudinal do PEP por meio de variáveis cognitivas, comportamentais, sociais e terapêuticas em pacientes e seus familiares atendidos no Núcleo de Atenção ao Primeiro Episódio Psicótico (NAPEP/HUOL), em Natal/RN. A casuística compreende uma abordagem caso-controle (comparando casos de PEP com controles psicóticos crônicos) e uma abordagem de coorte retrospectiva (seguimento longitudinal de até 24 meses). Os dados serão extraídos da plataforma REDCap e processados no Software R, utilizando modelos paramétricos e não paramétricos ($p < 0,05$). Espera-se traçar o perfil sociodemográfico e preditores de prognóstico, além de demonstrar estatisticamente o impacto da intervenção multiprofissional e da psicoeducação familiar na redução da sobrecarga do cuidador. Os resultados subsidiarão o aprimoramento de fluxos assistenciais da Rede de Atenção Psicossocial (RAPS) do SUS.
+
+# Introdução
+
+A psicose manifesta-se como uma distorção grave na interpretação da realidade, caracterizada por sintomas como alucinações, delírios e desorganização do discurso @american2014dsm . Embora suas formas crônicas sejam extensamente documentadas, o Primeiro Episódio Psicótico (PEP) impõe-se como uma janela de oportunidade crítica para intervenção diagnóstica e terapêutica. Com 80% dos casos concentrados na adolescência ou início da vida adulta @mcgorry2006emerging, o quadro clínico frequentemente degrada o funcionamento social e pessoal do indivíduo logo em seu estágio inicial @compton2010characteristics .
+
+A relevância epidemiológica deste cenário é amplificada em países de baixa e média renda, onde o impacto da doença é mais severo @charlson2018global . No Brasil, estima-se o surgimento de 75.000 novos casos de esquizofrenia anualmente, correspondendo a uma incidência de 50 casos para cada 100.000 habitantes @dantas2018internacoes . Paralelamente, observa-se que a Duração da Psicose Não Tratada (DUP) nessas regiões pode alcançar o dobro da média global, persistindo por cerca de dois anos , o que prejudica severamente o prognóstico @farooq2013early .
+
+Atualmente, o manejo farmacológico isolado é reconhecido como insuficiente para assegurar o prognóstico global do PEP @puntis2020specialised . Embora a farmacoterapia seja a primeira linha para estabilização dos sintomas positivos @galletly2016exame, evidências contemporâneas apontam que a recuperação depende de abordagens integradas e multidisciplinares @jones2018cognitive . Apesar desse consenso, a prática clínica ainda enfrenta barreiras estruturais, especialmente no Sistema Único de Saúde (SUS), onde a escassez de centros especializados em intervenção precoce dificulta a triagem ágil e o suporte longitudinal.
+
+Nesse contexto, o Núcleo de Atenção ao Primeiro Episódio Psicótico (NAPEP/HUOL/UFRN), fundado em 2021, assume um papel estratégico no Nordeste brasileiro, oferecendo um modelo de estabilização clínica e suporte familiar adaptado à realidade regional. Diante do cenário de alta vulnerabilidade e do impacto crônico da DUP, este projeto justifica-se pela necessidade de compreender a história natural do PEP no RN. A geração de dados locais permitirá não apenas o refinamento das condutas clínicas do núcleo, mas também fornecerá subsídios epidemiológicos robustos para que gestores da Rede de Atenção Psicossocial (RAPS) otimizem fluxos regulatórios e expandam estratégias de intervenção precoce de base comunitária, situando o serviço na fronteira do conhecimento sobre o cuidado orientado pela recuperação.
+
+### 2. REVISÃO DA LITERATURA
+
+#### 2.1. Conceituação e Diagnóstico no Continuum Psicótico
+
+O PEP compreende o período desde a abertura do primeiro surto, caracterizado por sintomas positivos acima do limiar clínico por pelo menos uma semana @marques2016first, até os cinco primeiros anos após o início do tratamento - intervalo conhecido como o “período crítico” da patologia @birchwood1998early . A compreensão atual postula que as manifestações psicóticas integram um *continuum* sindrômico, variando de estados prodrômicos a transtornos psicóticos propriamente ditos @derosse2015continuum . Etiologicamente, a classificação abrange desde transtornos de origem afetiva até não afetiva ou induzida por substâncias @american2014dsm .
+
+A propedêutica integral exige uma história clínica minuciosa, avaliação do estado mental e a exclusão de causas orgânicas @del2010diagnostico. As diretrizes preconizam medições de sinais vitais, medidas antropométricas, dosagens laboratoriais abrangentes (hemograma, eletrólitos, sorologias, função tireoidiana, entre outros) e exames de imagem estrutural quando indicados @freudenreich2009fisico . O planejamento clínico, por sua vez, deve monitorar preditores de recuperação, como a DUP, o funcionamento pré-mórbido e a ausência de uso de substâncias @galletly2016exame .
+
+#### 2.2. A Intervenção Precoce e o Paradigma do Cuidado Longitudinal
+
+A intervenção precoce é essencial para abreviar sintomas e impedir a progressão patológica. Embora cerca de 90% dos casos apresentem remissão parcial ou completa em um ano @lieberman1993time, as recaídas são frequentes nos primeiros cinco anos @silva2019recaidas, consolidando a necessidade de um cuidado longitudinal. O acompanhamento em centros especializados é considerado o "estado da arte" internacional, destacando-se por políticas operacionais assertivas e maior capacidade de engajamento comunitário @kuipers2025psychoeducation . A resposta terapêutica é quantificada via instrumentos padronizados, como a Escala Breve de Avaliação Psiquiátrica (BPRS) @overall1962brief e a Escala das Síndromes Positiva e Negativa (PANSS) @kay1987positive .
+
+#### 2.3. O Papel Central da Psicoeducação Familiar
+
+A literatura recente aponta que familiares de pacientes com PEP enfrentam frequentemente quadros de ansiedade, culpa, estigma e profunda incerteza devido à falta de conhecimento sobre a doença @kuipers2025psychoeducation . A psicoeducação surge como um pilar de assistência ao transformar o ambiente doméstico em um ecossistema de suporte à recuperação @pekkala2002psychoeducation . Além de fornecer informações baseadas em evidências, a psicoeducação estruturada treina habilidades comunicativas essenciais — como a técnica *Listen, Empathize, Agree, Partner* (LEAP) — que permitem aos cuidadores manterem o vínculo afetivo mesmo diante de sintomas desafiadores, como a incapacidade de perceber sua própria doença @tsisar2026family .
+
+Pesquisas qualitativas corroboram que o formato ideal de psicoeducação deve ser flexível, alternando momentos de paciente e familiares e seções apenas com familiares @kuipers2025psychoeducation. Essa configuração favorece a transparência, reforça a esperança e fortalece a rede de apoio do paciente, promovendo a adesão ao tratamento e reduzindo taxas de reinternação hospitalar @pekkala2002psychoeducation; @kuipers2025psychoeducation. Dessa forma, a integração familiar não é apenas um complemento, mas um determinante de prognóstico no *continuum* psicótico.
+
+# Objetivos Gerais
+
+Avaliar a epidemiologia e curso do PEP através de variáveis cognitivas, comportamentais, sociais, psicológicas e terapêuticas em pacientes e familiares em um estado nordestino.
+
+# Objetivos Específicos
+
+1.  Estabelecer a prevalência de PEP geral e das suas subclassificações afetivo e não afetivo;
+
+2.  Traçar o perfil sócio-demográfico dos pacientes atendidos em PEP;
+
+3.  Determinar a DUP média na população estudada; 
+
+4.  Classificar o funcionamento psicológico, social e ocupacional do paciente em PEP;
+
+5.  Determinar fatores de bom e mau prognóstico;
+
+6.  Estabelecer fatores associados a melhor ou pior resposta ao tratamento farmacológico e não farmacológico;
+
+7.  Demonstrar a importância/eficácia da intervenção multiprofissional em centro especializado;
+
+8.  Estimar quais os transtornos mentais comórbidos ao PEP e como interferem no tratamento;
+
+# Justificativa
+
+Diante do cenário de alta vulnerabilidade assistencial e do severo impacto da DUP prolongada na rede pública de saúde, torna-se imperativo estruturar serviços de excelência voltados ao atendimento precoce. É nesse contexto que, em 2021, foi fundado o Núcleo de Atenção ao Primeiro Episódio Psicótico (NAPEP) no Hospital Universitário Onofre Lopes (HUOL) / UFRN para atender pacientes de Natal e região, dispondo de uma equipe multiprofissional (psiquiatras, psicólogos e terapeuta ocupacional, além de residentes e estagiários) voltada à estabilização clínica e ao suporte familiar.
+
+Este projeto, baseado na análise epidemiológica e clínica dos dados coletados nas consultas dos pacientes admitidos pelo PEP no NAPEP/HUOL, justifica-se pela urgente necessidade de compreender a história natural e as particularidades desse quadro clínico na realidade específica de um estado do Nordeste brasileiro. A geração desses dados locais viabilizará a comparação direta com amostras nacionais e internacionais, preenchendo uma lacuna científica regional. O projeto apresenta elevado potencial de transferência de resultados e pertinência social, uma vez que a conversão de registros clínicos em indicadores epidemiológicos fornecerá subsídios práticos para embasar decisões gerenciais de profissionais e gestores da Rede de Atenção Psicossocial (RAPS) do SUS, otimizando os fluxos regulatórios de triagem e embasando a expansão de estratégias de intervenção precoce de base comunitária.
+
+# Metodologia
+
+## Desenho do Estudo e Casuística
+
+Trata-se de um estudo epidemiológico quantitativo, de caráter retrospectivo e analítico, baseado na extração e análise de dados clínicos e sociodemográficos coletados ao longo dos últimos 4 anos, compreendendo o período de 2022 a 2026. Todos os dados foram obtidos mediante aplicação prévia de Termos de Consentimento Livre e Esclarecido (TCLE) ou Termos de Assentimento Livre e Esclarecido (TALE) validados por comitês de ética e registrados na plataforma Research Electronic Data Capture (REDCap) disponível na rede de computadores do HUOL.
+
+O estudo é composto por duas frentes analíticas complementares, sendo a primeira uma abordagem do tipo caso-controle, na qual haverá a comparação entre o grupo de indivíduos admitidos e acompanhados no Núcleo de Atenção ao Primeiro Episódio Psicótico (NAPEP/HUOL) e um grupo comparativo de pacientes com quadros psicóticos crônicos acompanhados no ambulatório geral de transtornos psicóticos do HUOL, selecionados aleatoriamente como controles na proporção de 1 controle para cada caso adulto. A segunda frente baseia-se em uma abordagem de coorte retrospectiva, focada na análise do seguimento longitudinal de até 24 meses registrados no banco de dados, com o objetivo de avaliar os desfechos clínicos, as taxas de remissão e os fatores prognósticos especificamente na população com PEP.
+
+Os critérios de inclusão definem que a amostra analisada seja composta por prontuários de pacientes com diagnóstico de PEP ou com tempo de evolução do quadro de até 2 anos, que tenham histórico de acompanhamento estruturado no NAPEP, que possuam o registro de preenchimento completo da avaliação inicial e de pelo menos uma consulta de seguimento subsequente e que apresentassem idade mínima de 13 anos no ato da admissão. Em contrapartida, os critérios de exclusão estabelecem o descarte de registros cujos dados apresentem inconsistências graves.
+
+## Variáveis de Análise
+
+As variáveis de interesse para análise foram organizadas em blocos estruturais que abrangem:
+
+-   Sociodemográficas e Perfil do Cuidador: Idade, situação conjugal, cor da pele, escolaridade, anos de estudo, arranjo residencial, renda familiar e ocupação atual. Inclui também o mapeamento do perfil do familiar através das escalas psicométricas de ansiedade (GAD-7), depressão (PHQ-9) e sobrecarga do cuidador (FBIS-BR) aplicadas nos marcos temporais do serviço (pré-grupo, pós-grupo, e seguimentos de 3 a 24 meses).
+-   Histórico de Fatores de Risco e Pródromos: Complicações obstétricas, histórico psiquiátrico familiar, episódios anteriores, mudanças ambientais, hábitos de vida (dieta e exercícios) e histórico de uso de Substâncias Psicoativas (SPA), com ênfase em nicotina e maconha.
+-   Avaliação Clínica, Evolutiva e Propedêutica: Idade de início dos sintomas, número de internações, terapêutica farmacológica (dosagem e tempo de antipsicóticos), resposta terapêutica mensurada por escalas estruturadas (PANSS e BPRS), além do cálculo da Duração da Psicose Não Tratada (DUP). Inclui o levantamento dos exames de rastreio laboratoriais (hemograma, eletrólitos, funções orgânicas, sorologias, perfis metabólicos e hormonais) e exames especializados de imagem (RMC) ou eletrofisiológicos (EEG).
+
+## Viabilidade Técnica, de Recursos e Formação do Bolsista
+
+A viabilidade técnica e material da proposta está plenamente assegurada, visto que o projeto baseia-se em dados preexistentes e já consolidados nos últimos 4 anos na plataforma REDCap do HUOL, anulando riscos operacionais de perda de seguimento amostral ou atrasos de recrutamento dentro do período de vigência da bolsa. A infraestrutura física de computadores e servidores necessários para manipulação do banco está disponível gratuitamente na rede interna do hospital. No tocante à formação científica do bolsista, o plano de trabalho prevê a capacitação prática e o desenvolvimento de competências tecnológicas de ponta em gerenciamento de dados em saúde, curadoria digital e programação estatística avançada voltada à epidemiologia psiquiátrica.
+
+## Análise Estatística
+
+Os dados brutos serão extraídos do REDCap e passarão por uma limpeza, identificação de *outliers* e imputação ou descarte de dados omissos. Toda visualização dos dados, estatística descritiva e inferencial será realizada integralmente no Software R @wickham2020r, adotando-se o nível de significância estatística de 0,05. A distribuição e a normalidade das variáveis contínuas serão avaliadas por testes de aderência específicos e, caso a normalidade seja confirmada, serão aplicados testes paramétricos como o teste t de Student para a comparação de médias entre grupos independentes e a Análise de Variância (ANOVA, ANCOVA ou MANOVA) para avaliações multifatoriais e longitudinais ao longo do tempo. Se a distribuição das variáveis não puder ser aproximada por uma distribuição normal, serão empregados os métodos não paramétricos correspondentes, destacando-se os testes de Mann-Whitney, Kruskal-Wallis e o teste de Friedman para medidas repetidas. O teste de Friedman será empregado especificamente para avaliar a evolução temporal e longitudinal dos escores de ansiedade (GAD-7), depressão (PHQ-9) e sobrecarga familiar (FBIS-BR), verificando o impacto estatístico da intervenção de psicoeducação. As associações entre variáveis categóricas, como o perfil sociodemográfico e as subclassificações de psicose em afetiva e não afetiva, serão computadas por meio do teste Qui-quadrado de Pearson. O grau de associação e correlação entre as variações longitudinais das escalas clínicas do paciente e os escores de sobrecarga ou saúde mental do familiar será medido pelo Coeficiente de Correlação de Spearman. Como etapa final da modelagem, para verificar a associação concomitante entre variáveis independentes e para identificar preditores de bom ou mau prognóstico, bem como os fatores associados à melhor ou pior resposta ao tratamento farmacológico e multiprofissional, serão construídos modelos de Regressão Logística múltipla, estimando-se as respectivas Odds Ratios com seus intervalos de confiança de 95%.
+
+# Resultados Esperados
+
+A partir da análise estatística dos dados retrospectivos do NAPEP/HUOL espera-se, em primeiro lugar, traçar um panorama epidemiológico inédito e robusto sobre o Primeiro Episódio Psicótico (PEP) na realidade assistencial do Nordeste brasileiro. Pretende-se estabelecer com precisão a prevalência local do PEP e de suas subclassificações, mapeando como essas apresentações se distribuem na amostra. Adicionalmente, a estruturação das tabelas populacionais permitirá delinear o perfil sociodemográfico detalhado dos pacientes atendidos, identificando vulnerabilidades específicas relacionadas a fatores como idade, escolaridade, renda familiar e arranjos de moradia.
+
+No que tange à história natural da doença e aos preditores clínicos, espera-se determinar a média da Duração da Psicose Não Tratada (DUP) na população estudada. O objetivo é testar a hipótese de que uma DUP prolongada atua como um preditor de mau prognóstico, associando-se a menores taxas de remissão e a um pior funcionamento global (psicológico, social e ocupacional). Através dos modelos de regressão logística, busca-se identificar variáveis preditoras de bom e mau prognóstico a curto e longo prazo (como sexo, funcionamento pré-mórbido e uso de substâncias), além de isolar os fatores associados a uma melhor ou pior resposta à farmacoterapia antipsicótica. Espera-se também estimar a prevalência de comorbidades psiquiátricas associadas ao PEP e mensurar o impacto negativo que essas condições exercem sobre a adesão e o curso do tratamento.
+
+Por fim, no âmbito do impacto social e da avaliação do serviço assistencial do SUS, o estudo visa demonstrar de forma quantitativa a relevância e a eficácia da abordagem multiprofissional integrada em um centro especializado. Espera-se evidenciar que o acompanhamento longitudinal compartilhado reduz as taxas de recaída e o tempo de internamento hospitalar em comparação ao grupo controle de pacientes crônicos. Especificamente sobre a intervenção focal psicoeducativa, projeta-se comprovar através de modelos para medidas repetidas que as sessões estruturadas com os familiares resultam em uma redução estatisticamente significativa e sustentada nos índices de sobrecarga do cuidador (FBIS-BR), ansiedade (GAD-7) e depressão (PHQ-9). Espera-se demonstrar que o alívio do sofrimento familiar correlaciona-se diretamente com o sucesso terapêutico do paciente. Os resultados consolidados serão convertidos em relatórios técnicos institucionais e publicações científicas de alto impacto, oferecendo dados valiosos para que gestores públicos possam aprimorar fluxos assistenciais da RAPS e subsidiar a expansão de núcleos de atendimento especializado no SUS.
+
+# Cronograma do Projeto
+
+|   | Setembro | Outubro | Dezembro | Janeiro | Fevereiro | Março | Abril | Maio | Junho | Julho | Agosto | Setembro |
+|----|----|----|----|----|----|----|----|----|----|----|----|----|
+| Extração das matrizes de dados do sistema REDCap/HUOL |  |  |  |  |  |  |  |  |  |  |  |  |
+| Análise de qualidade, limpeza e tratamento de dados omissos |  |  |  |  |  |  |  |  |  |  |  |  |
+| Processamento estatístico descritivo das variáveis no R |  |  |  |  |  |  |  |  |  |  |  |  |
+| Estatística inferencial e modelagem preditiva (regressão logística) |  |  |  |  |  |  |  |  |  |  |  |  |
+| Redação do relatório científico final e consolidação dos resultados |  |  |  |  |  |  |  |  |  |  |  |  |
+| Transferência de resultados: confecção do relatório executivo para a gestão e submissão de artigo |  |  |  |  |  |  |  |  |  |  |  |  |
+
+# Referências
+
+::: {#refs}
+:::
+
+# Anexos
