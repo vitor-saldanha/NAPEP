@@ -1,5 +1,5 @@
-#######################################################
-########## IMPORTS BÁSICOS ############################
+######################################################
+########## IMPORTS BÁSICOS ###########################
 ######################################################
 
 library(tidyverse)
@@ -129,13 +129,9 @@ rm(limpar_numeros_flexivel, inicial_bruto, seguimento_bruto)
 
 
 
-#######################################################
-########## DADOS DOS PACIENTES ########################
-#######################################################
-
-##########
-########## Estatística Descritiva
-##########
+######################################################
+########## ESTATÍSTICA DESCRITICA ####################
+######################################################
 
 escalas_inicial <- inicial %>%
   select(id_prontuario,
@@ -237,9 +233,9 @@ dados_deltas %>%
     .groups = "drop"
   )
 
-##########
-########## Pressupostos Estatísticos
-##########
+######################################################
+########## PRESSUPOSTOS ESTATÍSTICOS #################
+######################################################
 library(ggpubr)
 library(rstatix)
 
@@ -313,9 +309,9 @@ box_m(gaf_long[, "score", drop = FALSE], gaf_long$psicoterapia_familia)
 box_m(ecde_long[, "score", drop = FALSE], ecde_long$psicoterapia_familia)
 
 
-##########
-########## Testes Estatísticos
-##########
+######################################################
+########## TESTES ESTATÍSTICOS #######################
+######################################################
 res_bprs <- anova_test(
   data = bprs_long, dv = score, wid = id_prontuario,
   between = psicoterapia_familia, within = tempo
@@ -335,25 +331,31 @@ res_ecde <- anova_test(
 )
 get_anova_table(res_gaf)
 
-##########
-########## Avaliação do Intervalo Escolhido
-##########
+######################################################
+########## AVALIAÇÃO DO INTERVALO ####################
+######################################################
 
 consulta_um <- escalas_inicial %>%
   select(id_prontuario, data_atendimento, bprs = bprs_inicial, gaf = gaf_inicial) %>%
   mutate(consulta_num = 1) # Define como a primeira consulta
 
 consultas_seguimento <- escalas_seguimento %>%
-  select(id_prontuario, data_atendimento, bprs = bprs_seguimento, gaf = gaf_seguimento) %>%
+  select(id_prontuario, psicoterapia_familia, data_atendimento, bprs = bprs_seguimento, gaf = gaf_seguimento) %>%
   arrange(id_prontuario, data_atendimento) %>%
   group_by(id_prontuario) %>%
   mutate(consulta_num = row_number() + 1) %>%
   ungroup()
 
-consultas_total <- bind_rows(consulta_um, consultas_seguimento)
+consultas_total <- bind_rows(consulta_um, consultas_seguimento) %>%
+  group_by(id_prontuario) %>%
+  fill(psicoterapia_familia, .direction = "updown") %>%
+  ungroup()
 
+###
+### Avaliação do BPRS
+###
 
-### 1. Avaliação do BPRS
+### 1. BPRS Inicio vs. última
 consultas_brps_filtradas <- consultas_total %>%
   drop_na(bprs) %>%
   group_by(consulta_num) %>%
@@ -381,7 +383,6 @@ meu_tema_graficos <- theme_minimal() +
     panel.grid.major.x = element_blank(),
     legend.position = "none"
   )
-
 
 mean_bprs <- ggplot(resumo_bprs, aes(x = consulta_num, y = media_bprs)) +
   geom_line(color = "#3a5a40", linewidth = 1.2, alpha = 0.7) +
@@ -416,28 +417,22 @@ median_bprs <- ggplot(resumo_bprs, aes(x = consulta_num, y = median_bprs)) +
 
 mean_bprs / median_bprs / mean_bprs_violin
 
-# Análise Tempora
+###  2. Investigação Temporal
 banco_temporal <- consultas_total %>%
   mutate(data_atendimento = as.Date(data_atendimento)) %>%
   group_by(id_prontuario) %>%
   mutate(
     data_inicial = min(data_atendimento, na.rm = TRUE),
     dias_decorridos = as.numeric(data_atendimento - data_inicial),
-    semanas_decorridas = dias_decorridos / 7
+    semanas_decorridas = dias_decorridos / 7,
+    mes_decorrido = ceiling(semanas_decorridas / 4)
   ) %>%
-  ungroup() %>%
-  filter(dias_decorridos > 0)
+  ungroup()
 
 tabela_meses <- banco_temporal %>%
   mutate(mes_decorrido = ceiling(semanas_decorridas / 4)) %>%
-  count(mes_decorrido, name = "n_consultas") %>%
-
-  grafico_densidade_semanas <- ggplot(banco_temporal, aes(x = semanas_decorridas)) +
-  geom_density(fill = "#3a5a40", color = "#3a5a40", alpha = 0.4) +
-  labs(x = "Tempo Decorrido desde a Primeira Consulta (Semanas)",
-       y = "Densidade de Consultas Realizadas") +
-  meu_tema_graficos
-grafico_densidade_semanas
+  count(mes_decorrido, name = "n_consultas")
+tabela_meses %>% print(n = 20)
 
 grafico_histograma <- ggplot(banco_temporal, aes(x = semanas_decorridas)) +
   geom_histogram(binwidth = 4, fill = "#3a5a40", color = "white", alpha = 0.8) +
@@ -446,41 +441,330 @@ grafico_histograma <- ggplot(banco_temporal, aes(x = semanas_decorridas)) +
   meu_tema_graficos
 grafico_histograma
 
+grafico_area_meses <- ggplot(tabela_meses, aes(x = mes_decorrido, y = n_consultas)) +
+  geom_area(fill = "#3a5a40", color = "#3a5a40", alpha = 0.4) +
+  geom_line(color = "#3a5a40", linewidth = 1) +
+  scale_x_continuous(breaks = min(tabela_meses$mes_decorrido):max(tabela_meses$mes_decorrido)) +
+  labs(x = "Tempo Decorrido desde a Primeira Consulta (Meses)",
+       y = "Número Absoluto de Consultas Realizadas") +
+  meu_tema_graficos
+grafico_area_meses
 
+###  3. BPRS por Mês
 
-
-
-
-
-
-
-
-
-
-
-
-# Calcula as médias do GAF por número da consulta
-resumo_gaf <- df_evolucao %>%
-  drop_na(gaf) %>%
-  group_by(consulta_num) %>%
+# ======= Total ================== #
+resumo_bprs_meses <- banco_temporal %>%
+  drop_na(bprs) %>%
+  group_by(mes_decorrido) %>%
   summarise(
-    media_gaf = mean(gaf),
+    media_bprs = mean(bprs),
+    median_bprs = median(bprs),
     n_pacientes = n(),
     .groups = "drop"
   ) %>%
   filter(n_pacientes >= 3)
 
-# Gera o Gráfico
-ggplot(resumo_gaf, aes(x = consulta_num, y = media_gaf)) +
-  geom_line(color = "#ca6702", linewidth = 1.2, alpha = 0.7) + # Cor laranja para diferenciar
-  geom_point(color = "#ca6702", size = 3.5) +
+banco_brps_filtrado <- banco_temporal %>%
+  drop_na(bprs) %>%
+  filter(mes_decorrido %in% resumo_bprs_meses$mes_decorrido)
+
+mean_bprs <- ggplot(resumo_bprs_meses, aes(x = mes_decorrido, y = media_bprs)) +
+  geom_line(color = "#3a5a40", linewidth = 1.2, alpha = 0.7) +
+  geom_point(color = "#3a5a40", size = 3.5) +
+  geom_text(aes(label = round(media_bprs, 1)), vjust = -1.5, size = 3.5, fontface = "bold") +
+  geom_text(aes(label = paste0("n=", n_pacientes)), vjust = 2.5, size = 3, color = "gray50") +
+  scale_x_continuous(breaks = min(resumo_bprs_meses$mes_decorrido):max(resumo_bprs_meses$mes_decorrido)) +
+  labs(x = "Mês de Seguimento",
+       y = "Média do BPRS Total") +
+  meu_tema_graficos
+
+median_bprs <- ggplot(resumo_bprs_meses, aes(x = mes_decorrido, y = median_bprs)) +
+  geom_line(color = "#3a5a40", linewidth = 1.2, alpha = 0.7) +
+  geom_point(color = "#3a5a40", size = 3.5) +
+  geom_text(aes(label = round(median_bprs, 1)), vjust = -1.5, size = 3.5, fontface = "bold") +
+  geom_text(aes(label = paste0("n=", n_pacientes)), vjust = 2.5, size = 3, color = "gray50") +
+  scale_x_continuous(breaks = min(resumo_bprs_meses$mes_decorrido):max(resumo_bprs_meses$mes_decorrido)) +
+  labs(x = "Mês de Seguimento",
+       y = "Mediana do BPRS Total") +
+  meu_tema_graficos
+
+mean_bprs_violin <- ggplot(banco_brps_filtrado, aes(x = factor(mes_decorrido), y = bprs)) +
+  geom_violin(fill = "#3a5a40", color = "#3a5a40", alpha = 0.2, trim = FALSE) +
+  geom_jitter(color = "#3a5a40", alpha = 0.5, width = 0.15, size = 2) +
+  stat_summary(fun = mean, geom = "line", aes(group = 1), color = "#3a5a40", linewidth = 1.2) +
+  stat_summary(fun = mean, geom = "point", color = "#1b4332", size = 3.5) +
+  stat_summary(fun = mean, geom = "text", aes(label = round(after_stat(y), 1)),
+               vjust = -1.5, size = 3.5, fontface = "bold", color = "#1b4332") +
+  labs(x = "Mês de Seguimento",
+       y = "Pontuação do BPRS Total") +
+  meu_tema_graficos
+
+mean_bprs / median_bprs / mean_bprs_violin
+
+# ======= Grupos ================== #
+
+resumo_bprs_grupos <- banco_temporal %>%
+  drop_na(bprs, psicoterapia_familia) %>%
+  filter(psicoterapia_familia %in% c("Não realizou.", "Sim - fez completo.")) %>%
+  group_by(psicoterapia_familia, mes_decorrido) %>%
+  summarise(
+    media_bprs = mean(bprs),
+    median_bprs = median(bprs),
+    n_pacientes = n(),
+    .groups = "drop"
+  ) %>%
+  filter(n_pacientes >= 3)
+
+banco_bprs_filtrado_grupos <- banco_temporal %>%
+  drop_na(bprs, psicoterapia_familia) %>%
+  filter(psicoterapia_familia %in% c("Não realizou.", "Sim - fez completo.")) %>%
+  semi_join(resumo_bprs_grupos, by = c("psicoterapia_familia", "mes_decorrido"))
+
+cores_grupos <- c("Não realizou." = "#bc4749", "Sim - fez completo." = "#3a5a40")
+
+mean_bprs_grupos <- ggplot(resumo_bprs_grupos, aes(x = mes_decorrido, y = media_bprs, color = psicoterapia_familia, group = psicoterapia_familia)) +
+  geom_line(linewidth = 1.2, alpha = 0.7, position = pd) +
+  geom_point(size = 3.5, position = pd) +
+  geom_text(aes(label = round(media_bprs, 1)), position = pd, vjust = -1.5, size = 3.5, fontface = "bold", show.legend = FALSE) +
+  geom_text(aes(label = paste0("n=", n_pacientes)), position = pd, vjust = 2.5, size = 3, color = "gray50", show.legend = FALSE) +
+  scale_x_continuous(breaks = min(resumo_bprs_grupos$mes_decorrido):max(resumo_bprs_grupos$mes_decorrido)) +
+  scale_color_manual(values = cores_grupos) +
+  labs(x = "Mês de Seguimento",y = "Média do BPRS Total") +
+  meu_tema_graficos +
+  theme(legend.position = "nome")
+
+median_bprs_grupos <- ggplot(resumo_bprs_grupos, aes(x = mes_decorrido, y = median_bprs, color = psicoterapia_familia, group = psicoterapia_familia)) +
+  geom_line(linewidth = 1.2, alpha = 0.7, position = pd) +
+  geom_point(size = 3.5, position = pd) +
+  geom_text(aes(label = round(median_bprs, 1)), position = pd, vjust = -1.5, size = 3.5, fontface = "bold", show.legend = FALSE) +
+  geom_text(aes(label = paste0("n=", n_pacientes)), position = pd, vjust = 2.5, size = 3, color = "gray50", show.legend = FALSE) +
+  scale_x_continuous(breaks = min(resumo_bprs_grupos$mes_decorrido):max(resumo_bprs_grupos$mes_decorrido)) +
+  scale_color_manual(values = cores_grupos) +
+  labs(x = "Mês de Seguimento",y = "Mediana do BPRS Total") +
+  meu_tema_graficos +
+  theme(legend.position = "nome")
+
+pd_violin <- position_dodge(width = 0.75)
+
+mean_bprs_violin_grupos <- ggplot(banco_bprs_filtrado_grupos, aes(x = mes_decorrido, y = bprs,
+                                                                  fill = psicoterapia_familia, color = psicoterapia_familia)) +
+  geom_violin(aes(group = interaction(mes_decorrido, psicoterapia_familia)),
+              alpha = 0.2, trim = FALSE, position = pd_violin) +
+  geom_jitter(alpha = 0.5, size = 1.5, position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.75)) +
+  stat_summary(fun = mean, geom = "line", aes(group = psicoterapia_familia), linewidth = 1.2, position = pd_violin, show.legend = FALSE) +
+  stat_summary(fun = mean, geom = "point", size = 3.5, position = pd_violin, show.legend = FALSE) +
+  stat_summary(fun = mean, geom = "text", aes(label = round(after_stat(y), 1)),
+               vjust = -1.5, size = 3.5, fontface = "bold", position = pd_violin, show.legend = FALSE) +
+  scale_fill_manual(values = cores_grupos) +
+  scale_color_manual(values = cores_grupos) +
+  scale_x_continuous(breaks = min(resumo_bprs_grupos$mes_decorrido):max(resumo_bprs_grupos$mes_decorrido)) +
+  labs(
+    x = "Mês de Seguimento",
+    y = "Pontuação do BPRS Total"
+  ) +
+  meu_tema_graficos +
+  theme(legend.position = "bottom",
+        legend.title = element_blank())
+
+mean_bprs_grupos / median_bprs_grupos / mean_bprs_violin_grupos + plot_layout(axis_titles = "collect")
+
+# ======= Análise Paralela: Adesão ================== #
+
+engajamento_pacientes <- consultas_total %>%
+  drop_na(psicoterapia_familia) %>%
+  filter(psicoterapia_familia %in% c("Não realizou.", "Sim - fez completo.")) %>%
+  group_by(id_prontuario, psicoterapia_familia) %>%
+  summarise(
+    total_consultas = max(consulta_num), # Pega o maior número de consulta daquele paciente
+    .groups = "drop"
+  )
+
+engajamento_pacientes %>%
+  group_by(psicoterapia_familia) %>%
+  get_summary_stats(total_consultas, type = "median_iqr")
+
+cores_grupos <- c("Não realizou." = "#bc4749", "Sim - fez completo." = "#3a5a40")
+
+ggboxplot(engajamento_pacientes,x = "psicoterapia_familia",
+                                 y = "total_consultas", color = "psicoterapia_familia",
+                                 palette = cores_grupos, add = "jitter",
+                                 add.params = list(alpha = 0.5)) +
+  labs(x = "Psicoterapia Familiar", y = "Número Total de Consultas (Adesão)") +
+  meu_tema_graficos +
+  theme(legend.position = "none")
+
+grafico_engajamento
+
+engajamento_pacientes %>%
+  wilcox_test(total_consultas ~ psicoterapia_familia) %>%
+  add_significance()
+
+###
+### Avaliação do GAF
+###
+
+
+# 1. GAF: Inicio vs. última
+
+consultas_gaf_filtradas <- consultas_total %>%
+  drop_na(gaf) %>%
+  group_by(consulta_num) %>%
+  filter(n() >= 3) %>%
+  ungroup()
+
+resumo_gaf <- consultas_total %>%
+  drop_na(gaf) %>%
+  group_by(consulta_num) %>%
+  summarise(
+    media_gaf = mean(gaf),
+    median_gaf = median(gaf),
+    n_pacientes = n(),
+    .groups = "drop"
+  ) %>%
+  filter(n_pacientes >= 3)
+
+mean_gaf <- ggplot(resumo_gaf, aes(x = consulta_num, y = media_gaf)) +
+  geom_line(color = "#3a5a40", linewidth = 1.2, alpha = 0.7) +
+  geom_point(color = "#3a5a40", size = 3.5) +
   geom_text(aes(label = round(media_gaf, 1)), vjust = -1.5, size = 3.5, fontface = "bold") +
   geom_text(aes(label = paste0("n=", n_pacientes)), vjust = 2.5, size = 3, color = "gray50") +
   scale_x_continuous(breaks = min(resumo_gaf$consulta_num):max(resumo_gaf$consulta_num)) +
-  labs(
-    title = "Evolução Temporal da Funcionalidade (GAF)",
-    x = "Número da Consulta",
-    y = "Média do GAF Total",
-    caption = "Nota: Valores maiores indicam melhora da funcionalidade."
-  ) +
+  labs(x = "Número da Consulta",
+       y = "Média do GAF Total") +
   meu_tema_graficos
+
+mean_gaf_violin <- ggplot(consultas_gaf_filtradas, aes(x = factor(consulta_num), y = gaf)) +
+  geom_violin(fill = "#3a5a40", color = "#3a5a40", alpha = 0.2, trim = FALSE) +
+  geom_jitter(color = "#3a5a40", alpha = 0.5, width = 0.15, size = 2) +
+  stat_summary(fun = mean, geom = "line", aes(group = 1), color = "#3a5a40", linewidth = 1.2) +
+  stat_summary(fun = mean, geom = "point", color = "#1b4332", size = 3.5) +
+  stat_summary(fun = mean, geom = "text", aes(label = round(after_stat(y), 1)),
+               vjust = -1.5, size = 3.5, fontface = "bold", color = "#1b4332") +
+  labs(x = "Número da Consulta",
+       y = "Pontuação do GAF Total") +
+  meu_tema_graficos
+
+median_gaf <- ggplot(resumo_gaf, aes(x = consulta_num, y = median_gaf)) +
+  geom_line(color = "#3a5a40", linewidth = 1.2, alpha = 0.7) +
+  geom_point(color = "#3a5a40", size = 3.5) +
+  geom_text(aes(label = round(median_gaf, 1)), vjust = -1.5, size = 3.5, fontface = "bold") + # Corrigido para median_gaf
+  geom_text(aes(label = paste0("n=", n_pacientes)), vjust = 2.5, size = 3, color = "gray50") +
+  scale_x_continuous(breaks = min(resumo_gaf$consulta_num):max(resumo_gaf$consulta_num)) +
+  labs(x = "Número da Consulta",
+       y = "Mediana do GAF Total") +
+  meu_tema_graficos
+
+mean_gaf / median_gaf / mean_gaf_violin
+
+# 2. GAF por Mês (Análise Temporal)
+resumo_gaf_meses <- banco_temporal %>%
+  drop_na(gaf) %>%
+  group_by(mes_decorrido) %>%
+  summarise(
+    media_gaf = mean(gaf),
+    median_gaf = median(gaf),
+    n_pacientes = n(),
+    .groups = "drop"
+  ) %>%
+  filter(n_pacientes >= 3)
+
+banco_gaf_filtrado <- banco_temporal %>%
+  drop_na(gaf) %>%
+  filter(mes_decorrido %in% resumo_gaf_meses$mes_decorrido)
+
+# ======= Total ================== #
+
+mean_gaf_meses <- ggplot(resumo_gaf_meses, aes(x = mes_decorrido, y = media_gaf)) +
+  geom_line(color = "#3a5a40", linewidth = 1.2, alpha = 0.7) +
+  geom_point(color = "#3a5a40", size = 3.5) +
+  geom_text(aes(label = round(media_gaf, 1)), vjust = -1.5, size = 3.5, fontface = "bold") +
+  geom_text(aes(label = paste0("n=", n_pacientes)), vjust = 2.5, size = 3, color = "gray50") +
+  scale_x_continuous(breaks = min(resumo_gaf_meses$mes_decorrido):max(resumo_gaf_meses$mes_decorrido)) +
+  labs(x = "Mês de Seguimento",
+       y = "Média do GAF Total") +
+  meu_tema_graficos
+
+median_gaf_meses <- ggplot(resumo_gaf_meses, aes(x = mes_decorrido, y = median_gaf)) +
+  geom_line(color = "#3a5a40", linewidth = 1.2, alpha = 0.7) +
+  geom_point(color = "#3a5a40", size = 3.5) +
+  geom_text(aes(label = round(median_gaf, 1)), vjust = -1.5, size = 3.5, fontface = "bold") +
+  geom_text(aes(label = paste0("n=", n_pacientes)), vjust = 2.5, size = 3, color = "gray50") +
+  scale_x_continuous(breaks = min(resumo_gaf_meses$mes_decorrido):max(resumo_gaf_meses$mes_decorrido)) +
+  labs(x = "Mês de Seguimento",
+       y = "Mediana do GAF Total") +
+  meu_tema_graficos
+
+mean_gaf_violin_meses <- ggplot(banco_gaf_filtrado, aes(x = factor(mes_decorrido), y = gaf)) +
+  geom_violin(fill = "#3a5a40", color = "#3a5a40", alpha = 0.2, trim = FALSE) +
+  geom_jitter(color = "#3a5a40", alpha = 0.5, width = 0.15, size = 2) +
+  stat_summary(fun = mean, geom = "line", aes(group = 1), color = "#3a5a40", linewidth = 1.2) +
+  stat_summary(fun = mean, geom = "point", color = "#1b4332", size = 3.5) +
+  stat_summary(fun = mean, geom = "text", aes(label = round(after_stat(y), 1)),
+               vjust = -1.5, size = 3.5, fontface = "bold", color = "#1b4332") +
+  labs(x = "Mês de Seguimento",
+       y = "Pontuação do GAF Total") +
+  meu_tema_graficos
+
+mean_gaf_meses / median_gaf_meses / mean_gaf_violin_meses
+
+# ======= Grupos ================== #
+resumo_gaf_grupos <- banco_temporal %>%
+  drop_na(gaf, psicoterapia_familia) %>%
+  filter(psicoterapia_familia %in% c("Não realizou.", "Sim - fez completo.")) %>%
+  group_by(psicoterapia_familia, mes_decorrido) %>%
+  summarise(
+    media_gaf = mean(gaf),
+    median_gaf = median(gaf),
+    n_pacientes = n(),
+    .groups = "drop"
+  ) %>%
+  filter(n_pacientes >= 3)
+
+banco_gaf_filtrado_grupos <- banco_temporal %>%
+  drop_na(gaf, psicoterapia_familia) %>%
+  filter(psicoterapia_familia %in% c("Não realizou.", "Sim - fez completo.")) %>%
+  semi_join(resumo_gaf_grupos, by = c("psicoterapia_familia", "mes_decorrido"))
+
+mean_gaf_grupos <- ggplot(resumo_gaf_grupos, aes(x = mes_decorrido, y = media_gaf, color = psicoterapia_familia, group = psicoterapia_familia)) +
+  geom_line(linewidth = 1.2, alpha = 0.7, position = pd) +
+  geom_point(size = 3.5, position = pd) +
+  geom_text(aes(label = round(media_gaf, 1)), position = pd, vjust = -1.5, size = 3.5, fontface = "bold", show.legend = FALSE) +
+  geom_text(aes(label = paste0("n=", n_pacientes)), position = pd, vjust = 2.5, size = 3, color = "gray50", show.legend = FALSE) +
+  scale_x_continuous(breaks = min(resumo_gaf_grupos$mes_decorrido):max(resumo_gaf_grupos$mes_decorrido)) +
+  scale_color_manual(values = cores_grupos) +
+  labs(x = "Mês de Seguimento", y = "Média do GAF Total") +
+  meu_tema_graficos +
+  theme(legend.position = "none")
+
+median_gaf_grupos <- ggplot(resumo_gaf_grupos, aes(x = mes_decorrido, y = median_gaf, color = psicoterapia_familia, group = psicoterapia_familia)) +
+  geom_line(linewidth = 1.2, alpha = 0.7, position = pd) +
+  geom_point(size = 3.5, position = pd) +
+  geom_text(aes(label = round(median_gaf, 1)), position = pd, vjust = -1.5, size = 3.5, fontface = "bold", show.legend = FALSE) +
+  geom_text(aes(label = paste0("n=", n_pacientes)), position = pd, vjust = 2.5, size = 3, color = "gray50", show.legend = FALSE) +
+  scale_x_continuous(breaks = min(resumo_gaf_grupos$mes_decorrido):max(resumo_gaf_grupos$mes_decorrido)) +
+  scale_color_manual(values = cores_grupos) +
+  labs(x = "Mês de Seguimento", y = "Mediana do GAF Total") +
+  meu_tema_graficos +
+  theme(legend.position = "none")
+
+mean_gaf_violin_grupos <- ggplot(banco_gaf_filtrado_grupos, aes(x = mes_decorrido, y = gaf,
+                                                                fill = psicoterapia_familia, color = psicoterapia_familia)) +
+  geom_violin(aes(group = interaction(mes_decorrido, psicoterapia_familia)),
+              alpha = 0.2, trim = FALSE, position = pd_violin) +
+  geom_jitter(alpha = 0.5, size = 1.5, position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.75)) +
+  stat_summary(fun = mean, geom = "line", aes(group = psicoterapia_familia), linewidth = 1.2, position = pd_violin, show.legend = FALSE) +
+  stat_summary(fun = mean, geom = "point", size = 3.5, position = pd_violin, show.legend = FALSE) +
+  stat_summary(fun = mean, geom = "text", aes(label = round(after_stat(y), 1)),
+               vjust = -1.5, size = 3.5, fontface = "bold", position = pd_violin, show.legend = FALSE) +
+  scale_fill_manual(values = cores_grupos) +
+  scale_color_manual(values = cores_grupos) +
+  scale_x_continuous(breaks = min(resumo_gaf_grupos$mes_decorrido):max(resumo_gaf_grupos$mes_decorrido)) +
+  labs(
+    x = "Mês de Seguimento",
+    y = "Pontuação do GAF Total"
+  ) +
+  meu_tema_graficos +
+  theme(legend.position = "bottom",
+        legend.title = element_blank())
+
+mean_gaf_grupos / median_gaf_grupos / mean_gaf_violin_grupos + plot_layout(axis_titles = "collect")
